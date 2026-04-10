@@ -1,6 +1,6 @@
 from database import get_db
 from fastapi import APIRouter, Depends, HTTPException
-from models import Fee, Student, User, UserRole
+from models import Fee, FeeStatus, Student, User, UserRole
 from routes.auth import get_current_user
 from schemas import FeeCreate, FeeResponse, FeeUpdate
 from sqlalchemy.orm import Session
@@ -26,7 +26,7 @@ def create_fee(
         total_amount=fee_data.total_amount,
         paid_amount=fee_data.paid_amount,
         remaining_amount=remaining,
-        status="paid" if remaining == 0 else "partial" if fee_data.paid_amount > 0 else "pending"
+        status=FeeStatus.PAID if remaining == 0 else FeeStatus.PARTIAL if fee_data.paid_amount > 0 else FeeStatus.PENDING
     )
     db.add(new_fee)
     db.commit()
@@ -76,7 +76,7 @@ def update_fee(
     elif fee.paid_amount > 0:
         fee.status = "partial"
     else:
-        fee.status = "pending"
+        fee.status = FeeStatus.PENDING
     
     db.commit()
     db.refresh(fee)

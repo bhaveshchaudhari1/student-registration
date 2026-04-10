@@ -1,12 +1,30 @@
-from sqlalchemy import Column, Integer, String, Float, DateTime, ForeignKey, Boolean, Text, Enum
-from sqlalchemy.orm import relationship
-from datetime import datetime
-from database import Base
 import enum
+from datetime import datetime
+
+from database import Base
+from sqlalchemy import (Boolean, Column, DateTime, Enum, Float, ForeignKey,
+                        Integer, String, Text)
+from sqlalchemy.orm import relationship
+
 
 class UserRole(str, enum.Enum):
-    ADMIN = "admin"
-    STUDENT = "student"
+    ADMIN = "ADMIN"
+    STUDENT = "STUDENT"
+
+class EnrollmentStatus(str, enum.Enum):
+    ACTIVE = "ACTIVE"
+    COMPLETED = "COMPLETED"
+    DROPPED = "DROPPED"
+
+class FeeStatus(str, enum.Enum):
+    PENDING = "PENDING"
+    PARTIAL = "PARTIAL"
+    PAID = "PAID"
+
+class ResultStatus(str, enum.Enum):
+    PASS = "PASS"
+    FAIL = "FAIL"
+    PENDING = "PENDING"
 
 class User(Base):
     __tablename__ = "users"
@@ -57,7 +75,7 @@ class Enrollment(Base):
     student_id = Column(Integer, ForeignKey("students.id"))
     course_id = Column(Integer, ForeignKey("courses.id"))
     enrollment_date = Column(DateTime, default=datetime.utcnow)
-    status = Column(String, default="active")  # active, completed, dropped
+    status = Column(Enum(EnrollmentStatus), default=EnrollmentStatus.ACTIVE)
     
     student = relationship("Student", back_populates="enrollments")
     course = relationship("Course", back_populates="enrollments")
@@ -72,7 +90,7 @@ class Fee(Base):
     paid_amount = Column(Float, default=0)
     remaining_amount = Column(Float)
     payment_date = Column(DateTime, nullable=True)
-    status = Column(String, default="pending")  # pending, partial, paid
+    status = Column(Enum(FeeStatus), default=FeeStatus.PENDING)
     
     student = relationship("Student", back_populates="fees")
     course = relationship("Course", back_populates="fees")
@@ -85,7 +103,7 @@ class Result(Base):
     course_id = Column(Integer, ForeignKey("courses.id"))
     marks = Column(Float)
     total_marks = Column(Float, default=100)
-    status = Column(String)  # pass, fail, pending
+    status = Column(Enum(ResultStatus), default=ResultStatus.PENDING)
     result_date = Column(DateTime, default=datetime.utcnow)
     
     student = relationship("Student", back_populates="results")

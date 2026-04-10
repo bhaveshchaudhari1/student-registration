@@ -1,6 +1,6 @@
 from database import get_db
 from fastapi import APIRouter, Depends, HTTPException
-from models import Result, Student, User, UserRole
+from models import Result, ResultStatus, Student, User, UserRole
 from routes.auth import get_current_user
 from schemas import ResultCreate, ResultResponse, ResultUpdate
 from sqlalchemy.orm import Session
@@ -19,7 +19,7 @@ def create_result(
         raise HTTPException(status_code=403, detail="Only admins can create results")
     
     percentage = (result_data.marks / result_data.total_marks) * 100
-    status = "pass" if percentage >= 40 else "fail"
+    status = ResultStatus.PASS if percentage >= 40 else ResultStatus.FAIL
     
     new_result = Result(
         student_id=result_data.student_id,
